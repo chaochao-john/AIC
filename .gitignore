@@ -1,0 +1,15 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 编辑器与系统
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# 代码快照（仅本机保留，不同步到 GitHub）
+code/
