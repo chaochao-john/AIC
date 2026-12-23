@@ -31,7 +31,7 @@ if (-not $created) { Write-Log "守护进程已在运行，忽略本次启动"; 
 function Invoke-SnapshotIfNeeded {
     $hash = (& $git rev-parse --short=7 HEAD 2>$null).Trim()
     if (-not $hash) { return }
-    $cDir = Join-Path $RepoPath "code"
+    $cDir = Join-Path $RepoPath "code_versions"
     New-Item -ItemType Directory -Force -Path $cDir | Out-Null
     $marker = Join-Path $cDir ".last_hash"
     $last = ""
@@ -42,7 +42,7 @@ function Invoke-SnapshotIfNeeded {
     if ($last) {
         $changed = & $git diff --name-only $last $hash 2>$null
         if ($LASTEXITCODE -eq 0) {
-            $codeChanged = @($changed | Where-Object { $_ -and ($_ -notmatch '^(log|code)/') })
+            $codeChanged = @($changed | Where-Object { $_ -and ($_ -notmatch '^(log|code_versions)/') })
             if ($codeChanged.Count -eq 0) { $needSnap = $false }
         }
     }
@@ -53,7 +53,7 @@ function Invoke-SnapshotIfNeeded {
             New-Item -ItemType Directory -Force -Path $snap | Out-Null
             $files = & $git ls-files
             foreach ($f in $files) {
-                if ($f -match '^(log|code)/') { continue }
+                if ($f -match '^(log|code_versions)/') { continue }
                 $src = Join-Path $RepoPath $f
                 $dst = Join-Path $snap $f
                 $dstDir = Split-Path $dst -Parent
@@ -127,3 +127,4 @@ while ($true) {
     }
     Start-Sleep -Milliseconds 500
 }
+

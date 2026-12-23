@@ -12,4 +12,4 @@ venv/
 Thumbs.db
 
 # 代码快照（仅本机保留，不同步到 GitHub）
-code/
+code_versions/

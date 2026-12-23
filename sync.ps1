@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Git 自动同步：本地改动自动提交 -> 拉取远程 -> 代码有变化时快照到 code -> 推送远程
+    Git 自动同步：本地改动自动提交 -> 拉取远程 -> 代码有变化时快照到 code_versions -> 推送远程
 .PARAMETER RepoPath
     A 目录（仓库根目录，默认 E:\备用代码）
 .PARAMETER Message
@@ -47,10 +47,10 @@ try {
     & $git pull --rebase --autostash
     if ($LASTEXITCODE -ne 0) { throw "git pull 失败 (退出码 $LASTEXITCODE)" }
 
-    #3 代码快照：只有代码文件（非 log 目录）发生变化时，才在 code 下新建一个文件夹
+    #3 代码快照：只有代码文件（非 log 目录）发生变化时，才在 code_versions 下新建一个文件夹
     if (-not $NoSnapshot) {
         $hash = (& $git rev-parse --short=7 HEAD).Trim()
-        $cDir = Join-Path $RepoPath "code"
+        $cDir = Join-Path $RepoPath "code_versions"
         New-Item -ItemType Directory -Force -Path $cDir | Out-Null
         $marker = Join-Path $cDir ".last_hash"
         $last = ""
@@ -60,7 +60,7 @@ try {
         if ($last) {
             $changed = & $git diff --name-only $last $hash 2>$null
             if ($LASTEXITCODE -eq 0) {
-                $codeChanged = @($changed | Where-Object { $_ -and ($_ -notmatch '^(log|code)/') })
+                $codeChanged = @($changed | Where-Object { $_ -and ($_ -notmatch '^(log|code_versions)/') })
                 if ($codeChanged.Count -eq 0) { $needSnap = $false }
             }
         }
@@ -72,7 +72,7 @@ try {
                 New-Item -ItemType Directory -Force -Path $snap | Out-Null
                 $files = & $git ls-files
                 foreach ($f in $files) {
-                    if ($f -match '^(log|code)/') { continue }   # 跳过日志目录与快照目录本身
+                    if ($f -match '^(log|code_versions)/') { continue }   # 跳过日志目录与快照目录本身
                     $src = Join-Path $RepoPath $f
                     $dst = Join-Path $snap $f
                     $dstDir = Split-Path $dst -Parent
@@ -96,3 +96,4 @@ catch {
     Write-Log ("同步失败: " + $_.Exception.Message)
     exit 1
 }
+
